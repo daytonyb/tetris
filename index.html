@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#090b13">
+  <meta name="description" content="A polished, responsive Tetris game.">
+  <title>Stack // Tetris</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="ambient ambient-one"></div>
+  <div class="ambient ambient-two"></div>
+
+  <main class="game-shell">
+    <header class="topbar">
+      <a class="brand" href="#" aria-label="Stack home">
+        <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+        <span>STACK<span class="brand-slash">//</span></span>
+      </a>
+      <div class="top-actions">
+        <button class="icon-button" id="settingsButton" data-open-settings type="button" aria-label="Open controls settings" title="Controls settings">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15.5a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7Z"/><path d="M19.4 15a1.7 1.7 0 0 0 .34 1.88l.06.06-2.83 2.83-.06-.06A1.7 1.7 0 0 0 15 19.4a1.7 1.7 0 0 0-1 .6 1.7 1.7 0 0 0-.4 1.1V21h-4v-.09A1.7 1.7 0 0 0 8.5 19.4a1.7 1.7 0 0 0-1.88.34l-.06.06-2.83-2.83.06-.06A1.7 1.7 0 0 0 4.6 15a1.7 1.7 0 0 0-.6-1 1.7 1.7 0 0 0-1.1-.4H3v-4h.09A1.7 1.7 0 0 0 4.6 8.5a1.7 1.7 0 0 0-.34-1.88l-.06-.06 2.83-2.83.06.06A1.7 1.7 0 0 0 9 4.6a1.7 1.7 0 0 0 1-.6 1.7 1.7 0 0 0 .4-1.1V3h4v.09A1.7 1.7 0 0 0 15.5 4.6a1.7 1.7 0 0 0 1.88-.34l.06-.06 2.83 2.83-.06.06A1.7 1.7 0 0 0 19.4 9c.12.38.33.72.6 1 .3.28.68.42 1.1.4h.09v4h-.09a1.7 1.7 0 0 0-1.7.6Z"/></svg>
+        </button>
+        <button class="icon-button" id="soundButton" type="button" aria-label="Mute sound" title="Sound">
+          <svg class="sound-on" viewBox="0 0 24 24" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4V5Z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18 6a8.5 8.5 0 0 1 0 12"/></svg>
+          <svg class="sound-off" viewBox="0 0 24 24" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4V5Z"/><path d="m16 10 5 5m0-5-5 5"/></svg>
+        </button>
+        <button class="pause-button" id="pauseButton" type="button"><span class="pause-icon" aria-hidden="true"></span><span>PAUSE</span></button>
+      </div>
+    </header>
+
+    <section class="game-layout" aria-label="Tetris game">
+      <aside class="side-panel left-panel">
+        <section class="panel-card hold-card">
+          <div class="panel-label"><span>HOLD</span><span class="key-hint" data-bind-label="hold">C</span></div>
+          <canvas id="holdCanvas" width="120" height="92" aria-label="Held piece"></canvas>
+        </section>
+
+        <section class="stats-card">
+          <div class="stat-row"><span>SCORE</span><strong id="score">0</strong></div>
+          <div class="stat-row"><span>HIGH SCORE</span><strong id="highScore">0</strong></div>
+          <div class="stat-row split">
+            <div><span>LEVEL</span><strong id="level">1</strong></div>
+            <div><span>LINES</span><strong id="lines">0</strong></div>
+          </div>
+          <div class="stat-row pps-row"><span>PIECES / SEC</span><strong id="pps">0.00</strong></div>
+        </section>
+
+        <section class="controls-card">
+          <span class="small-label">CONTROLS</span>
+          <div class="control-row"><span><kbd data-bind-label="left">←</kbd><kbd data-bind-label="right">→</kbd></span><span>MOVE</span></div>
+          <div class="control-row"><span><kbd data-bind-label="rotateCW">↑</kbd><kbd data-bind-label="rotateCCW">Z</kbd></span><span>ROTATE</span></div>
+          <div class="control-row"><span><kbd data-bind-label="rotate180">A</kbd></span><span>ROTATE 180°</span></div>
+          <div class="control-row"><span><kbd data-bind-label="softDrop">↓</kbd></span><span>SOFT DROP</span></div>
+          <div class="control-row"><span><kbd class="space-key" data-bind-label="hardDrop">SPACE</kbd></span><span>HARD DROP</span></div>
+        </section>
+      </aside>
+
+      <div class="board-column">
+        <div class="board-frame">
+          <canvas id="gameCanvas" width="300" height="600" aria-label="Tetris board"></canvas>
+          <div class="board-overlay" id="startOverlay">
+            <span class="eyebrow">READY?</span>
+            <h1>STACK<br>THE BLOCKS.</h1>
+            <button class="primary-button" id="startButton" type="button">START GAME <span>↗</span></button>
+            <button class="secondary-button" data-open-settings type="button">CHANGE CONTROLS <span>⌨</span></button>
+            <span class="overlay-hint">PRESS ENTER</span>
+          </div>
+          <div class="board-overlay hidden" id="pauseOverlay">
+            <span class="eyebrow">GAME PAUSED</span>
+            <h2>TAKE A<br>BREATHER.</h2>
+            <button class="primary-button" id="resumeButton" type="button">RESUME <span>▶</span></button>
+            <button class="secondary-button" data-open-settings type="button">CHANGE CONTROLS <span>⌨</span></button>
+          </div>
+          <div class="board-overlay hidden" id="gameOverOverlay">
+            <span class="eyebrow danger">GAME OVER</span>
+            <h2 id="finalScore">0</h2>
+            <span class="final-label">FINAL SCORE</span>
+            <button class="primary-button" id="restartButton" type="button">PLAY AGAIN <span>↻</span></button>
+            <button class="secondary-button" data-open-settings type="button">CHANGE CONTROLS <span>⌨</span></button>
+          </div>
+        </div>
+        <div class="mobile-controls" aria-label="Touch controls">
+          <button type="button" data-action="left" aria-label="Move left">←</button>
+          <button type="button" data-action="rotate" aria-label="Rotate">↻</button>
+          <button type="button" data-action="right" aria-label="Move right">→</button>
+          <button type="button" data-action="down" aria-label="Soft drop">↓</button>
+          <button class="wide" type="button" data-action="drop" aria-label="Hard drop">DROP</button>
+          <button type="button" data-action="rotate180" aria-label="Rotate 180 degrees">180°</button>
+          <button type="button" data-action="hold" aria-label="Hold piece">HOLD</button>
+        </div>
+      </div>
+
+      <aside class="side-panel right-panel">
+        <section class="panel-card next-card">
+          <div class="panel-label"><span>NEXT</span></div>
+          <div class="next-slot"><canvas class="next-canvas" width="120" height="80"></canvas></div>
+          <div class="next-slot"><canvas class="next-canvas" width="120" height="80"></canvas></div>
+          <div class="next-slot"><canvas class="next-canvas" width="120" height="80"></canvas></div>
+        </section>
+        <div class="level-progress">
+          <div><span>NEXT LEVEL</span><span id="levelProgressText">0 / 10 LINES</span></div>
+          <div class="progress-track"><i id="levelProgressBar"></i></div>
+        </div>
+        <p class="tagline">CLEAR THE NOISE.<br><span>FIND YOUR FLOW.</span></p>
+      </aside>
+    </section>
+
+    <footer><span>STACK // 2026</span><span>BUILT FOR FOCUS</span></footer>
+  </main>
+
+  <div class="settings-backdrop hidden" id="settingsModal" role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
+    <section class="settings-modal">
+      <div class="settings-head">
+        <div><span class="eyebrow">PLAYER SETUP</span><h2 id="settingsTitle">CONTROLS</h2></div>
+        <button class="icon-button" id="closeSettingsButton" type="button" aria-label="Close settings">×</button>
+      </div>
+
+      <div class="preset-row">
+        <span>CONTROL SCHEME</span>
+        <button type="button" data-preset="guideline">GUIDELINE</button>
+        <button type="button" data-preset="wasd">WASD</button>
+      </div>
+
+      <div class="tuning-grid">
+        <label><span>DAS <output id="dasValue">167 ms</output></span><input id="dasInput" type="range" min="50" max="300" step="1" value="167"><small>Delay before movement repeats</small></label>
+        <label><span>ARR <output id="arrValue">33 ms</output></span><input id="arrInput" type="range" min="0" max="100" step="1" value="33"><small>Repeat rate · 0 is instant</small></label>
+        <label><span>SDF <output id="sdfValue">20×</output></span><input id="sdfInput" type="range" min="1" max="41" step="1" value="20"><small>Soft-drop speed · ∞ is instant and non-locking</small></label>
+      </div>
+
+      <div class="bind-grid" id="bindGrid">
+        <span>MOVE LEFT</span><button type="button" data-bind="left"></button>
+        <span>MOVE RIGHT</span><button type="button" data-bind="right"></button>
+        <span>SOFT DROP</span><button type="button" data-bind="softDrop"></button>
+        <span>HARD DROP</span><button type="button" data-bind="hardDrop"></button>
+        <span>ROTATE CW</span><button type="button" data-bind="rotateCW"></button>
+        <span>ROTATE CCW</span><button type="button" data-bind="rotateCCW"></button>
+        <span>ROTATE 180°</span><button type="button" data-bind="rotate180"></button>
+        <span>HOLD</span><button type="button" data-bind="hold"></button>
+        <span>PAUSE</span><button type="button" data-bind="pause"></button>
+      </div>
+      <p class="settings-note">Select a key to rebind it. Settings are saved on this device.</p>
+    </section>
+  </div>
+  <script src="script.js"></script>
+</body>
+</html>
